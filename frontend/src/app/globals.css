@@ -1,0 +1,58 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+
+  /* Brand tokens sampled from V2-civic-meetings-homepage.png (Phase 0).
+     Exact-hex, not a full brand review — see plan Q4 / v3 follow-up. */
+  --brand-navy: #142042; /* headline text */
+  --brand-blue: #3766f0; /* "anything." + primary buttons/links */
+  --brand-blue-dark: #2851c9; /* button hover/active */
+  --brand-green: #8ec39a; /* headline underline accent */
+  --brand-blue-tint: #eaf1fe; /* AI answer highlight background */
+  --brand-chip: #eef2f8; /* example-chip / pill background */
+  --brand-muted: #55607a; /* supporting paragraph text */
+
+  /* Side inset shared by the site header and the homepage hero, so the logo
+     lines up with the hero copy. From 1152px it widens with the viewport,
+     which keeps "Get Started" clear of the hero flag that pokes up into the
+     header (see Hero.module.css). Past 1920px the layout stops growing and
+     is centred: --stage-gutter is the inset within that 1920px stage. */
+  --stage-gutter: 1rem;
+  --site-gutter: var(--stage-gutter);
+}
+
+@media (min-width: 640px) {
+  :root {
+    --stage-gutter: 1.5rem;
+  }
+}
+
+@media (min-width: 1152px) {
+  :root {
+    --stage-gutter: clamp(1.5rem, calc(16vw - 140px), 167px);
+    --site-gutter: max(var(--stage-gutter), calc(50vw - 793px));
+  }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-brand-navy: var(--brand-navy);
+  --color-brand-blue: var(--brand-blue);
+  --color-brand-blue-dark: var(--brand-blue-dark);
+  --color-brand-green: var(--brand-green);
+  --color-brand-blue-tint: var(--brand-blue-tint);
+  --color-brand-chip: var(--brand-chip);
+  --color-brand-muted: var(--brand-muted);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+}

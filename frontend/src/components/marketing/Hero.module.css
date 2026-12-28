@@ -1,0 +1,247 @@
+/*
+ * Homepage hero.
+ *
+ * Below 1152px the hero is a plain stack: copy, illustration, demo card.
+ *
+ * From 1152px up, the illustration is floated right and the copy wraps along
+ * its cut-out left edge with `shape-outside`. Every length in that layout is
+ * a multiple of `--u`, the on-screen size of one source pixel of
+ * city-hall-hero-sky-fix2.png (1672x941), so the composition scales as one
+ * piece and the numbers below can be read straight off the artwork:
+ *
+ *   x 0-1672, y 0-941   the image
+ *   y 100-155           the flag, which pokes up into the header
+ *   y 142               the line the hero's top edge crosses
+ *   x 320-400, y 610+   the woman on the bench
+ *   y 748               bottom of the bench strip; the lower-left indent
+ *                       opens below it, out to about x 500
+ *   y 635               foot of the City Hall steps
+ *
+ * See frontend/public/illustrations/README.md before swapping the artwork.
+ */
+
+/*
+ * The demo card is the lowest thing in the hero at every width, and the hero
+ * ends flush with it. The negative margin then pulls the next section up so
+ * the card hangs --card-overlap into that section's background.
+ *
+ * Kept small here, where the card is stacked and centred or right-aligned:
+ * the next section's centred heading starts 40px in, so a larger overlap
+ * puts the card on top of it. The wide layout below sets its own value.
+ */
+.hero {
+  --card-overlap: 20px;
+  position: relative;
+  margin-bottom: calc(-1 * var(--card-overlap));
+}
+
+.inner {
+  padding-inline: var(--site-gutter);
+  padding-block: 3rem 0;
+}
+
+.flow {
+  display: flex;
+  flex-direction: column;
+}
+
+.title {
+  font-size: 2.25rem;
+  line-height: 1.15;
+}
+
+.lede {
+  margin-top: 1.5rem;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.search {
+  margin-top: 2rem;
+}
+
+/* The illustration sits after the copy in the stack but has to come first in
+   the DOM, because a float only wraps content that follows it. */
+.art {
+  display: none;
+  order: 1;
+  pointer-events: none;
+}
+
+.artImage {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Positioned so it paints over the section it overlaps. */
+.card {
+  position: relative;
+  z-index: 2;
+  margin-top: 2.5rem;
+}
+
+@media (min-width: 640px) {
+  .inner {
+    padding-block: 4rem 0;
+  }
+
+  .title {
+    font-size: 3rem;
+  }
+
+  .lede {
+    font-size: 1.125rem;
+  }
+
+  /* The top tenth of the image is empty sky, so pull it up under the copy. */
+  .art {
+    display: block;
+    margin-top: -3%;
+  }
+
+  /* Overlap only the lawn: the card's top lands below the steps. */
+  .card {
+    width: min(100%, 28rem);
+    margin-top: -9%;
+    margin-left: auto;
+  }
+}
+
+@media (min-width: 1152px) {
+  .hero {
+    /* The card sits to the right of the next section's heading here. */
+    --card-overlap: 70px;
+    --u: calc((min(100vw, 1920px) - var(--stage-gutter)) / 2130);
+    /* Image's left edge, measured from the left edge of the copy. */
+    --art-x: calc(680 * var(--u));
+    /* The image is clipped at the right edge of the viewport, not here. */
+    overflow-x: clip;
+  }
+
+  .inner {
+    display: grid;
+    padding-block: 0;
+  }
+
+  /* The padding is a floor: if the copy ever ends lower than the card, the
+     next section still starts 1rem below the chips instead of over them. */
+  .flow {
+    display: block;
+    grid-area: 1 / 1;
+    min-width: 0;
+    padding-bottom: calc(1rem + var(--card-overlap));
+  }
+
+  /*
+   * The float's box stops at the bottom of the bench strip rather than the
+   * bottom of the image, so the search bar can `clear` it and land in the
+   * lower-left indent. The image overflows the box downward, and up into the
+   * header. The box starts 40u left of the image and ends 24u below the
+   * strip so `shape-margin` has room and isn't clipped by the box.
+   */
+  .art {
+    position: relative;
+    order: 0;
+    float: right;
+    width: calc(100% - var(--art-x) + 40 * var(--u));
+    height: calc(630 * var(--u));
+    margin-top: 0;
+    shape-margin: calc(18 * var(--u));
+    /* Left contour of the artwork, top to bottom: (x + 40, y - 142) in u. */
+    shape-outside: polygon(
+      calc(732 * var(--u)) calc(-47 * var(--u)),
+      calc(732 * var(--u)) 0,
+      calc(700 * var(--u)) calc(28 * var(--u)),
+      calc(625 * var(--u)) calc(58 * var(--u)),
+      calc(587 * var(--u)) calc(88 * var(--u)),
+      calc(545 * var(--u)) calc(120 * var(--u)),
+      calc(496 * var(--u)) calc(143 * var(--u)),
+      calc(429 * var(--u)) calc(163 * var(--u)),
+      calc(365 * var(--u)) calc(203 * var(--u)),
+      calc(300 * var(--u)) calc(258 * var(--u)),
+      calc(231 * var(--u)) calc(303 * var(--u)),
+      calc(217 * var(--u)) calc(320 * var(--u)),
+      calc(186 * var(--u)) calc(378 * var(--u)),
+      calc(143 * var(--u)) calc(438 * var(--u)),
+      calc(95 * var(--u)) calc(483 * var(--u)),
+      calc(41 * var(--u)) calc(513 * var(--u)),
+      calc(40 * var(--u)) calc(521 * var(--u)),
+      calc(40 * var(--u)) calc(606 * var(--u)),
+      100% calc(606 * var(--u)),
+      100% calc(-47 * var(--u))
+    );
+  }
+
+  .artImage {
+    position: absolute;
+    top: calc(-142 * var(--u));
+    left: calc(40 * var(--u));
+    width: calc(1672 * var(--u));
+    max-width: none;
+  }
+
+  .title {
+    padding-top: calc(34 * var(--u));
+    font-size: calc(83 * var(--u));
+    line-height: 1.12;
+  }
+
+  .lede {
+    max-width: calc(860 * var(--u));
+    margin-top: calc(52 * var(--u));
+    font-size: clamp(1rem, calc(32 * var(--u)), 1.5rem);
+    line-height: 1.6;
+  }
+
+  /* The chips may run wider than the search bar: the indent's edge slopes
+     away to the right as it descends. */
+  .search {
+    position: relative;
+    z-index: 1;
+    clear: right;
+    max-width: calc(var(--art-x) + 640 * var(--u));
+    margin-top: 1.5rem;
+  }
+
+  /* Stops short of the indent's right edge, under the lamp post. */
+  .search form {
+    max-width: calc(var(--art-x) + 470 * var(--u));
+  }
+
+  /*
+   * Shares the copy's grid cell so the hero grows to fit whichever is
+   * taller. Its top edge sits at image y 422 (280 + 142), below the pediment
+   * and the "City Hall" lettering, so those stay visible above it, and it
+   * runs from --card-x to 1.5rem short of the stage's right edge (image
+   * x 1450).
+   *
+   * --card-x is an image x between two figures, so the card's left edge
+   * never slices one in half. Here it falls between the man and his dog,
+   * which keeps the card wide enough to read on laptop screens.
+   */
+  .card {
+    --card-x: 675;
+    grid-area: 1 / 1;
+    align-self: start;
+    justify-self: start;
+    width: min(calc((1450 - var(--card-x)) * var(--u) - 1.5rem), 33.5rem);
+    margin-top: calc(280 * var(--u));
+    margin-left: calc(var(--art-x) + var(--card-x) * var(--u));
+  }
+}
+
+/* Wide enough for the card to clear the dog as well. */
+@media (min-width: 1570px) {
+  .card {
+    --card-x: 770;
+  }
+}
+
+/* Past the stage's maximum width the image's right edge would show as a
+   hard vertical cut, so fade it out instead. */
+@media (min-width: 2200px) {
+  .artImage {
+    mask-image: linear-gradient(to right, #000 calc(100% - 10rem), transparent);
+  }
+}

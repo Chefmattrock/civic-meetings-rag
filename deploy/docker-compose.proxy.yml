@@ -1,0 +1,48 @@
+# The same stack as docker-compose.yml, for a host that reaches the API through its own reverse
+# proxy (Caddy, nginx, Traefik, ...) or does not expose it at all, instead of a Cloudflare
+# Tunnel. There is no cloudflared service.
+#
+# Both published ports are bound to the loopback interface only, so nothing outside this machine
+# can connect to them directly:
+#   - 127.0.0.1:8000 is the API. Point your reverse proxy, or the frontend's BACKEND_URL when the
+#     frontend runs on the same host, at it.
+#   - 127.0.0.1:5432 is Postgres. It lets the ingestion workers, run from a virtualenv on this
+#     host, reach the database. Delete that mapping if you ingest elsewhere and restore a dump.
+#
+# Usage, from this directory (see SELF_HOSTING.md):
+#   cp .env.example .env     # then edit it
+#   docker compose -f docker-compose.proxy.yml up -d --build
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: civic
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: civic_meetings
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - civic_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U civic -d civic_meetings"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  civic_pgdata:
